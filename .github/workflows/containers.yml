@@ -1,12 +1,7 @@
 name: Build Docker containers
 on:
-  push:
-    paths:
-      - 'build/containers/*.dockerfile'
-      - '.github/workflows/containers.yml'
-  pull_request_target:
-    paths:
-      - 'build/containers/*.dockerfile'
+  issue_comment:
+    types: [created]
 
 defaults:
   run:
@@ -15,6 +10,7 @@ defaults:
 jobs:
   build-containers:
     name: Build Containers
+    if: github.event.issue.pull_request
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -29,7 +25,7 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v6
       with:
-        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        ref: refs/pull/${{ github.event.issue.number }}/head
         # Fork Dockerfiles are built in BuildKit without checkout credentials or a repository build context.
         allow-unsafe-pr-checkout: true
         persist-credentials: false
